@@ -16,6 +16,7 @@
     "files": [
         "index.mjs",
         "rules/jsx-shorthand-boolean.mjs",
+        "rules/no-conditional-object-spread.mjs",
         "rules/no-inline-param-type.mjs"
     ],
     "scripts": {
@@ -23,6 +24,7 @@
     },
     "devDependencies": {
         "@typescript-eslint/parser": "^8.60.0",
+        "@typescript-eslint/types": "8.60.0",
         "eslint": "^10.4.1"
     },
     "publishConfig": {

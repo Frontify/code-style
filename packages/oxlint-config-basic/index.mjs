@@ -494,6 +494,7 @@ export default defineConfig({
                 node: true,
             },
             rules: {
+                '@frontify/no-conditional-object-spread': 'error',
                 'no-empty': 'error',
                 'no-useless-catch': 'error',
                 'prefer-template': 'error',
