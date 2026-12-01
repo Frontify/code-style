@@ -149,6 +149,7 @@ export default defineConfig(
         },
         extends: [eslintPluginImportX.flatConfigs.typescript],
         plugins: {
+            '@frontify': frontifyPlugin,
             // Where we want to customize few part and not use recommended
             unicorn: eslintPluginUnicorn,
             // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
@@ -170,6 +171,8 @@ export default defineConfig(
             'import-x/resolver-next': [createTypeScriptImportResolver(), createNodeResolver()],
         },
         rules: {
+            '@frontify/no-conditional-object-spread': 'error',
+
             // Eslint (base)
             '@stylistic/linebreak-style': ['error', 'unix'],
             '@stylistic/eol-last': ['error', 'always'],
@@ -340,7 +343,6 @@ export default defineConfig(
     {
         // TypeScript files
         files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
-        plugins: { '@frontify': frontifyPlugin },
         rules: {
             '@frontify/no-inline-param-type': 'error',
 
