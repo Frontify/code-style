@@ -17,7 +17,8 @@
         "index.mjs",
         "rules/jsx-shorthand-boolean.mjs",
         "rules/no-conditional-object-spread.mjs",
-        "rules/no-inline-param-type.mjs"
+        "rules/no-inline-param-type.mjs",
+        "rules/no-positional-boolean-flags.mjs"
     ],
     "scripts": {
         "test": "node --test 'rules/**/*.test.mjs'"
