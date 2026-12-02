@@ -579,6 +579,7 @@ export default defineConfig({
             files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
             rules: {
                 '@frontify/no-inline-param-type': 'error',
+                '@frontify/no-unchecked-json-cast': 'error',
                 'no-unused-vars': [
                     'error',
                     { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
