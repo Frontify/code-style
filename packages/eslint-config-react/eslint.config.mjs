@@ -70,7 +70,7 @@ export default defineConfig(
             '@eslint-react/dom-no-missing-iframe-sandbox': 'error',
             '@eslint-react/naming-convention-context-name': 'error',
             '@eslint-react/use-state': 'error',
-            '@eslint-react/kit/jsx-shorthand-boolean': 'warn',
+            '@eslint-react/kit/jsx-shorthand-boolean': 'error',
         },
     },
     {
