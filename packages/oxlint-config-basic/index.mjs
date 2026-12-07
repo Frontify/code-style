@@ -17,6 +17,10 @@ export default defineConfig({
         '@eslint-community/eslint-plugin-eslint-comments',
         { name: 'jsdoc-js', specifier: fileURLToPath(import.meta.resolve('eslint-plugin-jsdoc')) },
         { name: 'frontify-oxlint', specifier: fileURLToPath(new URL('./rules.mjs', import.meta.url)) },
+        {
+            name: '@frontify',
+            specifier: fileURLToPath(import.meta.resolve('@frontify/eslint-config-basic/rules/index.mjs')),
+        },
     ],
     categories: {
         correctness: 'off',
@@ -581,6 +585,7 @@ export default defineConfig({
                 'typescript/restrict-template-expressions': 'error',
                 'typescript/unbound-method': 'off',
                 'jsdoc-js/no-types': 'error',
+                '@frontify/no-inline-param-type': 'error',
                 'typescript/switch-exhaustiveness-check': 'error',
                 'typescript/consistent-type-imports': [
                     'error',

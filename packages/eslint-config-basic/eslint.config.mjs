@@ -22,6 +22,8 @@ import eslintPluginYml from 'eslint-plugin-yml';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+import frontifyPlugin from './rules/index.mjs';
+
 /**
  * eslint-plugin-jsonc / eslint-plugin-yml flat presets end with `{ rules }` without `files`, which would apply to every file.
  * Spreading the scoped preset into `defineConfig` matches `{ files, ...preset }` for a single merged object.
@@ -339,7 +341,10 @@ export default defineConfig(
     {
         // TypeScript files
         files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
+        plugins: { '@frontify': frontifyPlugin },
         rules: {
+            '@frontify/no-inline-param-type': 'error',
+
             // As we're using @typescript-eslint it's recommended to turn off
             // the standard eslint rule for unused variables and use the @typescript-eslint rule instead.
             // See here: https://typescript-eslint.io/rules/no-unused-vars/
