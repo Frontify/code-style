@@ -55,6 +55,27 @@ function hasCallbackAnnotation(annotation) {
 }
 
 /**
+ * Checks the return contract of the function that owns a return statement.
+ * @param {TSESTree.Node} statement - The return statement.
+ */
+function hasDeclaredReturn(statement) {
+    let owner = statement.parent;
+
+    while (owner) {
+        switch (owner.type) {
+            case 'FunctionDeclaration':
+            case 'FunctionExpression':
+            case 'ArrowFunctionExpression':
+                return Boolean(owner.returnType);
+        }
+
+        owner = owner.parent;
+    }
+
+    return false;
+}
+
+/**
  * Preserves signatures supplied at the callback's definition site.
  * @param {TSESTree.Node} expression - The function or a type wrapper around it.
  * @returns {boolean} Whether the definition site supplies the parameter contract.
@@ -73,13 +94,34 @@ function hasCallbackContract(expression) {
         case 'JSXExpressionContainer':
             return parent.expression === expression && parent.parent.type === 'JSXAttribute';
         case 'VariableDeclarator':
-            return parent.init === expression && hasCallbackAnnotation(parent.id.typeAnnotation?.typeAnnotation);
+            return (
+                parent.init === expression &&
+                parent.id.typeAnnotation?.typeAnnotation.type !== 'TSFunctionType' &&
+                (hasCallbackAnnotation(parent.id.typeAnnotation?.typeAnnotation) ||
+                    (expression.type === 'ObjectExpression' &&
+                        parent.id.typeAnnotation?.typeAnnotation.type === 'TSTypeLiteral'))
+            );
+        case 'Property':
+            return (
+                parent.value === expression &&
+                parent.parent.type === 'ObjectExpression' &&
+                hasCallbackContract(parent.parent)
+            );
+        case 'MethodDefinition':
+        case 'PropertyDefinition':
+            return parent.value === expression && parent.override;
+        case 'ReturnStatement':
+            return parent.argument === expression && hasDeclaredReturn(parent);
+        case 'ArrowFunctionExpression':
+            return parent.body === expression && Boolean(parent.returnType);
         case 'TSAsExpression':
         case 'TSTypeAssertion':
         case 'TSSatisfiesExpression':
             return (
                 parent.expression === expression &&
-                (hasCallbackAnnotation(parent.typeAnnotation) || hasCallbackContract(parent))
+                (hasCallbackAnnotation(parent.typeAnnotation) ||
+                    (expression.type === 'ObjectExpression' && parent.typeAnnotation.type === 'TSTypeLiteral') ||
+                    hasCallbackContract(parent))
             );
         case 'TSNonNullExpression':
             return parent.expression === expression && hasCallbackContract(parent);

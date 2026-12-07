@@ -38,6 +38,11 @@ ruleTester.run('jsx-shorthand-boolean', rule, {
             ],
         },
         {
+            code: '<Foo bar={true}baz={false}/>',
+            output: '<Foo bar baz={false}/>',
+            errors: [{ message: 'Use shorthand syntax for boolean JSX props instead of `={true}`.' }],
+        },
+        {
             code: '<Foo bar={/* preserve this comment */ true} />',
             errors: [{ message: 'Use shorthand syntax for boolean JSX props instead of `={true}`.' }],
         },

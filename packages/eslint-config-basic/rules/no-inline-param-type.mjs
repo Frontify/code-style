@@ -29,6 +29,12 @@ const INLINE_PARAMETER_TYPE = [
     .join(', ');
 const NAMED_TYPE_MESSAGE_ID = 'namedType';
 const MAX_INLINE_MEMBERS = 2;
+const MODULE_DECLARATIONS = new Set([
+    'ImportDeclaration',
+    'ExportNamedDeclaration',
+    'ExportDefaultDeclaration',
+    'ExportAllDeclaration',
+]);
 const SCALAR_PROPERTY_TYPES = new Set(['TSBooleanKeyword', 'TSNumberKeyword', 'TSStringKeyword']);
 
 /**
@@ -36,8 +42,9 @@ const SCALAR_PROPERTY_TYPES = new Set(['TSBooleanKeyword', 'TSNumberKeyword', 'T
  * @param {import('eslint').SourceCode} sourceCode - The file containing the declaration.
  * @param {TSESTree.TSTypeLiteral} type - The parameter type to move.
  * @param {import('eslint').Rule.RuleFixer} fixer - The fixer for the report.
+ * @param {Set<string>} aliases - Names claimed by fixes in the current pass.
  */
-function extractType(sourceCode, type, fixer) {
+function extractType(sourceCode, type, fixer, aliases) {
     const binding = type.parent.parent;
     const declaration = binding?.parent;
 
@@ -61,7 +68,9 @@ function extractType(sourceCode, type, fixer) {
         statement = declaration.parent;
     }
 
-    if (statement.parent.type !== 'Program' || statement.parent.sourceType !== 'module') {
+    const program = statement.parent;
+
+    if (program.type !== 'Program' || !program.body.some(({ type }) => MODULE_DECLARATIONS.has(type))) {
         return null;
     }
 
@@ -86,9 +95,16 @@ function extractType(sourceCode, type, fixer) {
     const alias = name.charAt(0).toUpperCase() + name.slice(1) + 'Options';
     const scope = sourceCode.getScope(sourceDeclaration).upper;
 
-    if (!scope || scope.set.has(alias) || scope.through.some((reference) => reference.identifier.name === alias)) {
+    if (
+        !scope ||
+        aliases.has(alias) ||
+        scope.set.has(alias) ||
+        scope.through.some((reference) => reference.identifier.name === alias)
+    ) {
         return null;
     }
+
+    aliases.add(alias);
 
     const typeText = sourceCode.text.slice(...type.range);
 
@@ -109,6 +125,8 @@ const noInlineParamType = {
         },
     },
     create(context) {
+        const aliases = new Set();
+
         return {
             /**
              * Suggests a named type for the parameter.
@@ -125,7 +143,7 @@ const noInlineParamType = {
                 context.report({
                     node,
                     messageId: NAMED_TYPE_MESSAGE_ID,
-                    fix: (fixer) => extractType(context.sourceCode, type, fixer),
+                    fix: (fixer) => extractType(context.sourceCode, type, fixer, aliases),
                 });
             },
         };
