@@ -579,6 +579,7 @@ export default defineConfig({
                 'typescript/await-thenable': 'error',
                 'typescript/no-for-in-array': 'error',
                 'typescript/no-unnecessary-type-assertion': 'error',
+                'typescript/no-unnecessary-type-parameters': 'error',
                 'typescript/no-unsafe-argument': 'error',
                 'typescript/no-unsafe-call': 'error',
                 'typescript/no-unsafe-return': 'error',

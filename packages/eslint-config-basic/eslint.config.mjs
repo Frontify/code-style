@@ -367,6 +367,7 @@ export default defineConfig(
             '@typescript-eslint/await-thenable': 'error',
             '@typescript-eslint/no-for-in-array': 'error',
             '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+            '@typescript-eslint/no-unnecessary-type-parameters': 'error',
             '@typescript-eslint/no-unsafe-argument': 'error',
             '@typescript-eslint/no-unsafe-call': 'error',
             '@typescript-eslint/no-unsafe-return': 'error',
