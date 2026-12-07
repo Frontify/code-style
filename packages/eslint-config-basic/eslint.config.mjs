@@ -173,6 +173,7 @@ export default defineConfig(
         },
         rules: {
             '@frontify/no-conditional-object-spread': 'error',
+            '@frontify/no-positional-boolean-flags': 'error',
 
             // Eslint (base)
             '@stylistic/linebreak-style': ['error', 'unix'],
