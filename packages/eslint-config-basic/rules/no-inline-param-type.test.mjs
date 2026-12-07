@@ -93,6 +93,18 @@ ruleTester.run('no-inline-param-type', rule, {
         },
         ...inlineParameterTypes.map((testCase) => ({ ...testCase, errors: [inlineObjectTypeError] })),
         {
+            name: 'avoids duplicate aliases when two fixes run in the same file',
+            code: 'export function read(options: { label: string; active: boolean; count: number }) {}\nexport function Read(options: { text: string; visible: boolean; limit: number }) {}',
+            output: 'type ReadOptions = { label: string; active: boolean; count: number };\n\nexport function read(options: ReadOptions) {}\nexport function Read(options: { text: string; visible: boolean; limit: number }) {}',
+            errors: [inlineObjectTypeError, inlineObjectTypeError],
+        },
+        {
+            name: 'does not insert a global alias into a script even with module parser options',
+            code: 'function read(options: { label: string; active: boolean; count: number }) {}',
+            output: null,
+            errors: [inlineObjectTypeError],
+        },
+        {
             name: 'leaves a type name collision for manual extraction',
             code: 'type ReadOptions = boolean; export function read(options: { label: string; active: boolean; count: number }) {}',
             output: null,

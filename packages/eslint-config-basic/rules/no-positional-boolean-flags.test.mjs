@@ -9,6 +9,10 @@ const nameFlagsError = { messageId: 'nameFlags' };
 
 const positionalFlags = [
     {
+        name: 'reports a function that declares its own inline signature',
+        code: 'export const sync: (visible: boolean, active: boolean) => boolean = (visible: boolean, active: boolean) => visible === active;',
+    },
+    {
         name: 'reports two annotated boolean parameters in a declaration',
         code: 'function connect(verbose: boolean, retry: boolean) { return { verbose, retry }; }',
     },
@@ -58,10 +62,16 @@ ruleTester.run('no-positional-boolean-flags', rule, {
         'register(((verbose: boolean, retry: boolean) => ({ verbose, retry })) as unknown);',
         'import type { Listener } from "./api"; const onChange: Listener = (visible: boolean, active: boolean) => {};',
         'type Listener = (visible: boolean, active: boolean) => void; const onChange: Listener = (visible: boolean, active: boolean) => {};',
-        'const onChange: (visible: boolean, active: boolean) => void = (visible: boolean, active: boolean) => {};',
         'const onChange: Props["onChange"] = (visible: boolean, active: boolean) => {};',
         'const onChange: typeof listener = (visible: boolean, active: boolean) => {};',
         'const onChange = ((visible: boolean, active: boolean) => {}) satisfies Listener;',
+        'import type { Options } from "./api"; const options: Options = { onChange: (visible: boolean, active: boolean) => {} };',
+        'const options: { onChange(visible: boolean, active: boolean): void } = { onChange(visible: boolean, active: boolean) {} };',
+        'const options = { onChange: (visible: boolean, active: boolean) => {} } satisfies Options;',
+        'function configure(): Listener { return (visible: boolean, active: boolean) => {}; }',
+        'const configure = (): Listener => (visible: boolean, active: boolean) => {};',
+        'class Adapter extends Host { override onChange(visible: boolean, active: boolean) {} }',
+        'class Adapter extends Host { override onChange = (visible: boolean, active: boolean) => {}; }',
         {
             name: 'preserves an inline JSX callback prop',
             filename: 'example.tsx',

@@ -9,6 +9,30 @@ const validateJsonError = { messageId: 'validateJson' };
 
 const uncheckedJsonCasts = [
     {
+        name: 'ignores a type-only declaration when resolving the JSON value',
+        code: 'type JSON = string; const settings = JSON.parse(text) as Settings;',
+    },
+    {
+        name: 'ignores a type-only declaration when resolving fetch',
+        code: 'type fetch = string; const response = await fetch(url); const settings = (await response.json()) as Settings;',
+    },
+    {
+        name: 'ignores a value-only declaration when resolving the response type',
+        code: 'async function read(response: Response, Response: string) { return (await response.json()) as Settings; }',
+    },
+    {
+        name: 'recognizes the globalThis spelling of built-in JSON',
+        code: 'const settings = globalThis.JSON.parse(text) as Settings;',
+    },
+    {
+        name: 'recognizes a new Web Response',
+        code: 'const settings = (await new Response(text).json()) as Settings;',
+    },
+    {
+        name: 'recognizes const responses created by Response.json',
+        code: 'const response = globalThis.Response.json(value); const settings = (await response.json()) as Settings;',
+    },
+    {
         name: 'reports a direct cast of JSON.parse',
         code: 'const settings = JSON.parse(text) as Settings;',
     },
@@ -57,6 +81,8 @@ ruleTester.run('no-unchecked-json-cast', rule, {
         'const settings = JSON[method](text) as Settings;',
         'const settings = object as Settings;',
         'function read(JSON: LocalParser) { return JSON.parse(text) as Settings; }',
+        'function read(globalThis: LocalEnv) { return globalThis.JSON.parse(text) as Settings; }',
+        'async function read(Response: LocalFactory) { return (await Response.json(value).json()) as Settings; }',
         'import JSON from "./parser"; const settings = JSON.parse(text) as Settings;',
         'async function read(response: LocalCache) { return (await response.json()) as Settings; }',
         'async function read(response) { return (await response.json()) as Settings; }',

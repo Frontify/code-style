@@ -13,6 +13,7 @@ const EXPRESSION_WRAPPERS = new Set([
     'TSNonNullExpression',
     'TSSatisfiesExpression',
 ]);
+const GLOBAL_RECEIVER = 'globalThis';
 const JSON_GLOBAL = 'JSON';
 const JSON_PARSE = 'parse';
 const FETCH_GLOBAL = 'fetch';
@@ -56,46 +57,90 @@ function unwrapValue(node) {
 }
 
 /**
- * Resolves a name at its use site so a local definition can shadow a global.
- * @param {SourceCode} sourceCode - The scope API shared by ESLint and Oxlint.
- * @param {TSESTree.Identifier} identifier - The identifier to resolve.
+ * Finds definitions in the namespace used by the reference.
+ * @param {SourceCode} sourceCode - The file's scope API.
+ * @param {TSESTree.Identifier} identifier - The name to resolve.
+ * @param {'isTypeDefinition' | 'isVariableDefinition'} namespace - The definition kind the reference can use.
  */
-function findBinding(sourceCode, identifier) {
+function findDefinitions(sourceCode, identifier, namespace) {
     /** @type {import('eslint').Scope.Scope | null} */
     let scope = sourceCode.getScope(identifier);
 
     while (scope) {
-        const binding = scope.set.get(identifier.name);
+        const definitions = scope.set
+            .get(identifier.name)
+            ?.defs.filter((definition) => Reflect.get(definition, namespace) !== false);
 
-        if (binding) {
-            return binding;
+        if (definitions?.length) {
+            return definitions;
         }
 
         scope = scope.upper;
+    }
+
+    return [];
+}
+
+/**
+ * Reads a member name written as an identifier or literal.
+ * @param {TSESTree.MemberExpression} member - The member access.
+ */
+function memberName(member) {
+    if (member.computed && member.property.type === 'Literal') {
+        return member.property.value;
+    }
+
+    if (!member.computed && member.property.type === 'Identifier') {
+        return member.property.name;
     }
 
     return undefined;
 }
 
 /**
- * Checks that the expected built-in name has no local definition.
- * @param {SourceCode} sourceCode - The rule's source code.
- * @param {TSESTree.Node} node - The expression or type name to check.
- * @param {string} name - The built-in identifier.
+ * Checks a runtime global identifier or a direct member of globalThis.
+ * @param {SourceCode} sourceCode - The file's scope API.
+ * @param {TSESTree.Node} node - The runtime reference.
+ * @param {string} name - The global name.
  */
-function isGlobal(sourceCode, node, name) {
-    return node.type === 'Identifier' && node.name === name && !findBinding(sourceCode, node)?.defs.length;
+function isGlobalValue(sourceCode, node, name) {
+    if (node.type === 'Identifier') {
+        return node.name === name && findDefinitions(sourceCode, node, 'isVariableDefinition').length === 0;
+    }
+
+    return (
+        node.type === 'MemberExpression' &&
+        memberName(node) === name &&
+        node.object.type === 'Identifier' &&
+        node.object.name === GLOBAL_RECEIVER &&
+        findDefinitions(sourceCode, node.object, 'isVariableDefinition').length === 0
+    );
 }
 
 /**
- * Identifies a call to the built-in fetch API.
- * @param {SourceCode} sourceCode - The rule's source code.
- * @param {TSESTree.Node | null | undefined} node - A possible call to fetch.
+ * Identifies standard web responses by their local creation expression.
+ * @param {SourceCode} sourceCode - The file's scope API.
+ * @param {TSESTree.Node | null | undefined} node - A possible response creator.
  */
-function isFetch(sourceCode, node) {
-    const call = unwrapValue(node);
+function createsResponse(sourceCode, node) {
+    const expression = unwrapValue(node);
 
-    return call?.type === 'CallExpression' && isGlobal(sourceCode, call.callee, FETCH_GLOBAL);
+    if (expression?.type === 'NewExpression') {
+        return isGlobalValue(sourceCode, expression.callee, RESPONSE_GLOBAL);
+    }
+
+    if (expression?.type !== 'CallExpression') {
+        return false;
+    }
+
+    const { callee } = expression;
+
+    return (
+        isGlobalValue(sourceCode, callee, FETCH_GLOBAL) ||
+        (callee.type === 'MemberExpression' &&
+            memberName(callee) === RESPONSE_JSON &&
+            isGlobalValue(sourceCode, callee.object, RESPONSE_GLOBAL))
+    );
 }
 
 /**
@@ -104,7 +149,7 @@ function isFetch(sourceCode, node) {
  * @param {TSESTree.Node} node - The receiver of the JSON read.
  */
 function isResponse(sourceCode, node) {
-    if (isFetch(sourceCode, node)) {
+    if (createsResponse(sourceCode, node)) {
         return true;
     }
 
@@ -114,7 +159,7 @@ function isResponse(sourceCode, node) {
         return false;
     }
 
-    const [definition, another] = findBinding(sourceCode, receiver)?.defs ?? [];
+    const [definition, another] = findDefinitions(sourceCode, receiver, 'isVariableDefinition');
 
     if (!definition || another) {
         return false;
@@ -124,7 +169,12 @@ function isResponse(sourceCode, node) {
     const name = /** @type {TSESTree.Identifier} */ (definition.name);
     const annotation = name.typeAnnotation?.typeAnnotation;
 
-    if (annotation?.type === 'TSTypeReference' && isGlobal(sourceCode, annotation.typeName, RESPONSE_GLOBAL)) {
+    if (
+        annotation?.type === 'TSTypeReference' &&
+        annotation.typeName.type === 'Identifier' &&
+        annotation.typeName.name === RESPONSE_GLOBAL &&
+        findDefinitions(sourceCode, annotation.typeName, 'isTypeDefinition').length === 0
+    ) {
         return true;
     }
 
@@ -139,7 +189,7 @@ function isResponse(sourceCode, node) {
     // Scope definitions use ESTree types, but the initializer can contain TypeScript wrappers.
     const declaration = /** @type {TSESTree.VariableDeclarator} */ (definition.node);
 
-    return isFetch(sourceCode, declaration.init);
+    return createsResponse(sourceCode, declaration.init);
 }
 
 /**
@@ -154,19 +204,11 @@ function isJsonRead(sourceCode, node) {
         return false;
     }
 
-    const { computed, object, property } = call.callee;
-    let method;
-
-    if (!computed && property.type === 'Identifier') {
-        method = property.name;
-    }
-
-    if (computed && property.type === 'Literal') {
-        method = property.value;
-    }
+    const { object } = call.callee;
+    const method = memberName(call.callee);
 
     return (
-        (method === JSON_PARSE && isGlobal(sourceCode, object, JSON_GLOBAL)) ||
+        (method === JSON_PARSE && isGlobalValue(sourceCode, object, JSON_GLOBAL)) ||
         (method === RESPONSE_JSON && isResponse(sourceCode, object))
     );
 }
