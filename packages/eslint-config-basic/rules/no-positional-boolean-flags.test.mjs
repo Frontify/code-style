@@ -3,9 +3,7 @@
 import * as parser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
 
-import plugin from '../index.mjs';
-
-const rule = plugin.rules['no-positional-boolean-flags'];
+import rule from './no-positional-boolean-flags.mjs';
 const ruleTester = new RuleTester({ languageOptions: { parser } });
 const nameFlagsError = { messageId: 'nameFlags' };
 
