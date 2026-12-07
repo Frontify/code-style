@@ -588,6 +588,7 @@ export default defineConfig({
                 'typescript/unbound-method': 'off',
                 'jsdoc-js/no-types': 'error',
                 '@frontify/no-inline-param-type': 'error',
+                '@frontify/no-unchecked-json-cast': 'error',
                 'typescript/switch-exhaustiveness-check': 'error',
                 'typescript/consistent-type-imports': [
                     'error',

@@ -347,6 +347,7 @@ export default defineConfig(
         files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
         rules: {
             '@frontify/no-inline-param-type': 'error',
+            '@frontify/no-unchecked-json-cast': 'error',
 
             // As we're using @typescript-eslint it's recommended to turn off
             // the standard eslint rule for unused variables and use the @typescript-eslint rule instead.
