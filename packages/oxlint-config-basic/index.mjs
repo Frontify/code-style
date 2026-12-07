@@ -489,6 +489,7 @@ export default defineConfig({
             },
             rules: {
                 'no-empty': 'error',
+                '@frontify/no-conditional-object-spread': 'error',
                 'no-useless-catch': 'error',
                 'prefer-template': 'error',
                 'no-var': 'error',
