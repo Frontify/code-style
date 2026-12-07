@@ -73,6 +73,8 @@ function findBinding(sourceCode, identifier) {
 
         scope = scope.upper;
     }
+
+    return undefined;
 }
 
 /**

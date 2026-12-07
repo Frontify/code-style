@@ -3,9 +3,7 @@
 import * as parser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
 
-import plugin from '../index.mjs';
-
-const rule = plugin.rules['no-unchecked-json-cast'];
+import rule from './no-unchecked-json-cast.mjs';
 const ruleTester = new RuleTester({ languageOptions: { parser } });
 const validateJsonError = { messageId: 'validateJson' };
 

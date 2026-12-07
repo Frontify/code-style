@@ -15,13 +15,16 @@
     },
     "main": "index.mjs",
     "files": [
-        "index.mjs"
+        "index.mjs",
+        "react-kit.mjs"
     ],
     "peerDependencies": {
         "oxlint": "^1.0.0"
     },
     "dependencies": {
         "@eslint-react/eslint-plugin": "^5.8.9",
+        "@eslint-react/kit": "^5.8.9",
+        "@frontify/eslint-config-basic": "workspace:^",
         "@frontify/oxlint-config-basic": "workspace:^"
     },
     "publishConfig": {
