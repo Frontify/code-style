@@ -157,10 +157,10 @@ export default defineConfig({
         {
             files: ['**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}'],
             jsPlugins: [
-                { name: '@frontify', specifier: fileURLToPath(import.meta.resolve('@frontify/eslint-plugin')) },
+                { name: '@eslint-react/kit', specifier: fileURLToPath(new URL('./react-kit.mjs', import.meta.url)) },
             ],
             rules: {
-                '@frontify/jsx-shorthand-boolean': 'error',
+                '@eslint-react/kit/jsx-shorthand-boolean': 'error',
             },
         },
         {
