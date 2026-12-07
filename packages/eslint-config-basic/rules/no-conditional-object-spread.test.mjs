@@ -3,9 +3,7 @@
 import * as parser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
 
-import plugin from '../index.mjs';
-
-const rule = plugin.rules['no-conditional-object-spread'];
+import rule from './no-conditional-object-spread.mjs';
 const ruleTester = new RuleTester({ languageOptions: { parser } });
 const assignFieldsError = { messageId: 'assignFields' };
 
@@ -82,5 +80,37 @@ ruleTester.run('no-conditional-object-spread', rule, {
             code: 'const item = new Item(...(ready ? additional : []));',
         },
     ],
-    invalid: conditionalObjectSpreads.map((testCase) => ({ ...testCase, errors: [assignFieldsError] })),
+    invalid: [
+        ...conditionalObjectSpreads.map((testCase) => ({ ...testCase, errors: [assignFieldsError] })),
+        {
+            name: 'fixes a property present in both branches in its original position',
+            code: 'const props = { ...base, ...(ready ? { tone: "strong" } : { tone: "muted" }), ...overrides };',
+            output: 'const props = { ...base, tone: ready ? "strong" : "muted", ...overrides };',
+            errors: [assignFieldsError],
+        },
+        {
+            name: 'preserves comments inside the spread',
+            code: 'const props = { ...(ready ? { /* keep this */ tone: "strong" } : { tone: "muted" }) };',
+            output: null,
+            errors: [assignFieldsError],
+        },
+        {
+            name: 'leaves prototype setters for manual correction',
+            code: 'const props = { ...(ready ? { __proto__: null } : { __proto__: "muted" }) };',
+            output: null,
+            errors: [assignFieldsError],
+        },
+        {
+            name: 'preserves the different keys of the two variants',
+            code: 'const props = { ...(ready ? { tone: "strong" } : { title: "muted" }) };',
+            output: null,
+            errors: [assignFieldsError],
+        },
+        {
+            name: 'preserves inferred function names',
+            code: 'const props = { ...(ready ? { handler: () => 1 } : { handler: () => 2 }) };',
+            output: null,
+            errors: [assignFieldsError],
+        },
+    ],
 });

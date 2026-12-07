@@ -1,7 +1,6 @@
 ---
 '@frontify/eslint-config-basic': minor
 '@frontify/eslint-config-react': minor
-'@frontify/eslint-plugin': patch
 '@frontify/oxlint-config-basic': minor
 '@frontify/oxlint-config-react': minor
 ---

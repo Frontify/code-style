@@ -1,8 +1,9 @@
 // @ts-check
 
 import eslintPluginReact from '@eslint-react/eslint-plugin';
+import eslintReactKit from '@eslint-react/kit';
 import basicConfig from '@frontify/eslint-config-basic';
-import frontifyPlugin from '@frontify/eslint-plugin';
+import { jsxShorthandBoolean } from '@frontify/eslint-config-basic/rules/jsx-shorthand-boolean.mjs';
 import { defineConfig } from 'eslint/config';
 import eslintPluginJsxA11yX from 'eslint-plugin-jsx-a11y-x';
 
@@ -10,15 +11,7 @@ export default defineConfig(
     basicConfig,
     eslintPluginJsxA11yX.configs.recommended,
     eslintPluginReact.configs['recommended-type-checked'],
-    {
-        // Keep existing rule overrides and suppressions valid.
-        plugins: {
-            '@eslint-react/kit': {
-                meta: frontifyPlugin.meta,
-                rules: { 'jsx-shorthand-boolean': frontifyPlugin.rules['jsx-shorthand-boolean'] },
-            },
-        },
-    },
+    eslintReactKit().use(jsxShorthandBoolean).getConfig(),
     {
         files: ['**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}'],
         languageOptions: {
@@ -70,7 +63,6 @@ export default defineConfig(
             '@eslint-react/dom-no-missing-iframe-sandbox': 'error',
             '@eslint-react/naming-convention-context-name': 'error',
             '@eslint-react/use-state': 'error',
-            '@eslint-react/kit/jsx-shorthand-boolean': 'error',
         },
     },
     {

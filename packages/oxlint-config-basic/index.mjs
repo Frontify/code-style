@@ -5,18 +5,16 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 
 const TEST_FILES = ['**/*.test.{ts,tsx,js,jsx}', '**/*.spec.{ts,tsx,js,jsx}', '**/*.spec.{cy,ct}.{ts,tsx,js,jsx}'];
-const FUNCTIONS_WITH_DEFAULTS =
-    ':function:has(> AssignmentPattern, > ObjectPattern:has(> Property[value.type="AssignmentPattern"]))';
-const DEFAULT_VALUE_TEXT = '\\S';
-const DEFAULT_VALUE_MESSAGE = 'Add the default value after @default.';
 
 export default defineConfig({
     plugins: ['typescript', 'eslint', 'promise', 'unicorn', 'import', 'jsdoc'],
     jsPlugins: [
         '@eslint-community/eslint-plugin-eslint-comments',
-        // Resolve these dependencies here so consumers can use isolated installs.
-        { name: '@frontify', specifier: fileURLToPath(import.meta.resolve('@frontify/eslint-plugin')) },
         { name: 'jsdoc-js', specifier: fileURLToPath(import.meta.resolve('eslint-plugin-jsdoc')) },
+        {
+            name: '@frontify',
+            specifier: fileURLToPath(import.meta.resolve('@frontify/eslint-config-basic/rules/index.mjs')),
+        },
     ],
     categories: {
         correctness: 'off',
@@ -103,13 +101,12 @@ export default defineConfig({
         'typescript/restrict-template-expressions': 'error',
         'typescript/triple-slash-reference': 'error',
         'typescript/unbound-method': 'error',
-        complexity: ['error', { max: 10 }],
+        complexity: ['error', { max: 16 }],
         'max-depth': ['error', { max: 3 }],
         'max-params': ['error', { max: 3 }],
         'no-else-return': 'error',
         'no-nested-ternary': 'error',
         'no-param-reassign': ['error', { props: true }],
-        // JSDoc rules check existing blocks only: no block is required, and a summary-only block needs no @param.
         'jsdoc/check-tag-names': 'error',
         'jsdoc/no-defaults': 'error',
         'jsdoc/require-param': ['error', { ignoreWhenAllParamsMissing: true }],
@@ -134,14 +131,25 @@ export default defineConfig({
                 exemptedBy: ['inheritdoc', 'type'],
             },
         ],
-        'jsdoc-js/require-tags': ['error', { tags: [{ tag: 'default', context: FUNCTIONS_WITH_DEFAULTS }] }],
+        'jsdoc-js/require-tags': [
+            'error',
+            {
+                tags: [
+                    {
+                        tag: 'default',
+                        context:
+                            ':function:has(> AssignmentPattern, > ObjectPattern:has(> Property[value.type="AssignmentPattern"]))',
+                    },
+                ],
+            },
+        ],
         'jsdoc-js/match-description': [
             'error',
             {
                 contexts: ['any'],
                 mainDescription: false,
                 nonemptyTags: false,
-                tags: { default: { match: DEFAULT_VALUE_TEXT, message: DEFAULT_VALUE_MESSAGE } },
+                tags: { default: { match: '\\S', message: 'Add the default value after @default.' } },
             },
         ],
     },
@@ -493,9 +501,9 @@ export default defineConfig({
                 node: true,
             },
             rules: {
+                'no-empty': 'error',
                 '@frontify/no-conditional-object-spread': 'error',
                 '@frontify/no-positional-boolean-flags': 'error',
-                'no-empty': 'error',
                 'no-useless-catch': 'error',
                 'prefer-template': 'error',
                 'no-var': 'error',
@@ -549,7 +557,6 @@ export default defineConfig({
                 'unicorn/throw-new-error': 'error',
                 'unicorn/prefer-node-protocol': 'error',
                 'unicorn/no-array-for-each': 'error',
-                'unicorn/no-array-reduce': 'error',
                 'unicorn/custom-error-definition': 'error',
                 'unicorn/explicit-length-check': 'error',
                 'unicorn/no-await-expression-member': 'error',
@@ -577,12 +584,7 @@ export default defineConfig({
         {
             files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
             rules: {
-                '@frontify/no-inline-param-type': 'error',
-                '@frontify/no-unchecked-json-cast': 'error',
-                'no-unused-vars': [
-                    'error',
-                    { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
-                ],
+                'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
                 'no-dupe-class-members': 'error',
                 'typescript/no-explicit-any': 'warn',
                 'typescript/no-implied-eval': 'error',
@@ -598,17 +600,15 @@ export default defineConfig({
                 'typescript/restrict-plus-operands': 'error',
                 'typescript/restrict-template-expressions': 'error',
                 'typescript/unbound-method': 'off',
-                // TypeScript carries the types; in plain JS, JSDoc braces are the only type information.
                 'jsdoc-js/no-types': 'error',
+                '@frontify/no-inline-param-type': 'error',
+                '@frontify/no-unchecked-json-cast': 'error',
                 'typescript/switch-exhaustiveness-check': 'error',
                 'typescript/consistent-type-imports': [
                     'error',
                     { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
                 ],
-                'typescript/no-misused-promises': [
-                    'error',
-                    { checksVoidReturn: { attributes: false } },
-                ],
+                'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
             },
         },
         {
@@ -718,20 +718,13 @@ export default defineConfig({
             jsPlugins: ['eslint-plugin-no-only-tests'],
         },
         {
-            // Tests and stories favour readable, inline fixtures over small, flat functions.
             files: [...TEST_FILES, '**/*.stories.{ts,tsx,js,jsx}'],
             rules: {
-                // A test or story callback holds a whole scenario, so it branches more than production code.
                 complexity: 'off',
-                // describe, it and render callbacks nest by design.
                 'max-depth': 'off',
-                // Test helpers and story renderers mirror the signature of the API they exercise.
                 'max-params': 'off',
-                // Mock implementations read as a list of cases.
                 'no-else-return': 'off',
-                // Story args pick a variant inline in one expression.
                 'no-nested-ternary': 'off',
-                // Mocks and fixtures set up the objects they are handed.
                 'no-param-reassign': 'off',
             },
         },

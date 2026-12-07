@@ -5,7 +5,6 @@
 import eslint from '@eslint/js';
 import eslintPluginMarkdown from '@eslint/markdown';
 import eslintPluginComments from '@eslint-community/eslint-plugin-eslint-comments/configs';
-import frontifyPlugin from '@frontify/eslint-plugin';
 import eslintPluginStylistic from '@stylistic/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
@@ -22,6 +21,8 @@ import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 import eslintPluginYml from 'eslint-plugin-yml';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+
+import frontifyPlugin from './rules/index.mjs';
 
 /**
  * eslint-plugin-jsonc / eslint-plugin-yml flat presets end with `{ rules }` without `files`, which would apply to every file.
