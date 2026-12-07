@@ -15,14 +15,19 @@
     },
     "main": "index.mjs",
     "files": [
-        "index.mjs"
+        "index.mjs",
+        "rules.mjs"
     ],
+    "scripts": {
+        "test": "node --test rules.test.mjs"
+    },
     "peerDependencies": {
         "oxlint": "^1.0.0"
     },
     "dependencies": {
         "@eslint-community/eslint-plugin-eslint-comments": "^4.7.2",
         "@stylistic/eslint-plugin": "^5.10.0",
+        "eslint-plugin-jsdoc": "^65.4.5",
         "eslint-plugin-jsonc": "^3.2.0",
         "eslint-plugin-no-only-tests": "^3.4.0",
         "eslint-plugin-yml": "^3.4.0"

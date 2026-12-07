@@ -1,10 +1,23 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig } from 'oxlint';
 
+const SOURCE_EXTENSIONS = '{js,mjs,cjs,jsx,ts,tsx,mts,cts}';
+const TEST_FILES = [
+    `**/*.test.${SOURCE_EXTENSIONS}`,
+    `**/*.spec.${SOURCE_EXTENSIONS}`,
+    `**/*.spec.{cy,ct}.${SOURCE_EXTENSIONS}`,
+];
+
 export default defineConfig({
-    plugins: ['typescript', 'eslint', 'promise', 'unicorn', 'import'],
-    jsPlugins: ['@eslint-community/eslint-plugin-eslint-comments'],
+    plugins: ['typescript', 'eslint', 'promise', 'unicorn', 'import', 'jsdoc'],
+    jsPlugins: [
+        '@eslint-community/eslint-plugin-eslint-comments',
+        { name: 'jsdoc-js', specifier: fileURLToPath(import.meta.resolve('eslint-plugin-jsdoc')) },
+        { name: 'frontify-oxlint', specifier: fileURLToPath(new URL('./rules.mjs', import.meta.url)) },
+    ],
     categories: {
         correctness: 'off',
     },
@@ -49,6 +62,8 @@ export default defineConfig({
         '@eslint-community/eslint-comments/no-duplicate-disable': 'error',
         '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
         '@eslint-community/eslint-comments/no-unused-enable': 'error',
+        '@eslint-community/eslint-comments/require-description': 'error',
+        'frontify-oxlint/require-directive-reason': 'error',
         'typescript/await-thenable': 'error',
         'typescript/ban-ts-comment': 'error',
         'typescript/no-array-delete': 'error',
@@ -89,6 +104,37 @@ export default defineConfig({
         'typescript/restrict-template-expressions': 'error',
         'typescript/triple-slash-reference': 'error',
         'typescript/unbound-method': 'error',
+        complexity: ['error', { max: 16 }],
+        'max-depth': ['error', { max: 3 }],
+        'max-params': ['error', { max: 3 }],
+        'frontify-oxlint/no-else-return': 'error',
+        'no-nested-ternary': 'error',
+        'no-param-reassign': ['error', { props: true }],
+        'jsdoc/check-tag-names': 'error',
+        'jsdoc/no-defaults': 'error',
+        'jsdoc-js/require-param': ['error', { ignoreWhenAllParamsMissing: true }],
+        'jsdoc/require-param-description': 'error',
+        'jsdoc/require-returns-description': 'error',
+        'jsdoc-js/check-param-names': 'error',
+        'jsdoc-js/require-hyphen-before-param-description': 'error',
+        'jsdoc-js/require-description': [
+            'error',
+            {
+                contexts: [
+                    'ArrowFunctionExpression',
+                    'FunctionDeclaration',
+                    'FunctionExpression',
+                    'ClassDeclaration',
+                    'VariableDeclaration',
+                    'TSTypeAliasDeclaration',
+                    'TSInterfaceDeclaration',
+                    'TSPropertySignature',
+                    'PropertyDefinition',
+                ],
+                exemptedBy: ['inheritdoc', 'type'],
+            },
+        ],
+        'frontify-oxlint/require-default-value': 'error',
     },
     overrides: [
         {
@@ -112,7 +158,6 @@ export default defineConfig({
                 'no-dupe-else-if': 'error',
                 'no-dupe-keys': 'error',
                 'no-duplicate-case': 'error',
-                'no-empty': 'error',
                 'no-empty-character-class': 'error',
                 'no-empty-pattern': 'error',
                 'no-empty-static-block': 'error',
@@ -145,7 +190,6 @@ export default defineConfig({
                 'no-unused-labels': 'error',
                 'no-unused-private-class-members': 'error',
                 'no-useless-backreference': 'error',
-                'no-useless-catch': 'error',
                 'no-useless-escape': 'error',
                 'no-with': 'error',
                 'preserve-caught-error': 'error',
@@ -440,6 +484,8 @@ export default defineConfig({
                 node: true,
             },
             rules: {
+                'no-empty': 'error',
+                'no-useless-catch': 'error',
                 'prefer-template': 'error',
                 'no-var': 'error',
                 eqeqeq: 'error',
@@ -519,10 +565,7 @@ export default defineConfig({
         {
             files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
             rules: {
-                'no-unused-vars': [
-                    'error',
-                    { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
-                ],
+                'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
                 'no-dupe-class-members': 'error',
                 'typescript/no-explicit-any': 'warn',
                 'typescript/no-implied-eval': 'error',
@@ -537,14 +580,13 @@ export default defineConfig({
                 'typescript/restrict-plus-operands': 'error',
                 'typescript/restrict-template-expressions': 'error',
                 'typescript/unbound-method': 'off',
+                'jsdoc-js/no-types': 'error',
+                'typescript/switch-exhaustiveness-check': 'error',
                 'typescript/consistent-type-imports': [
                     'error',
                     { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
                 ],
-                'typescript/no-misused-promises': [
-                    'error',
-                    { checksVoidReturn: { attributes: false } },
-                ],
+                'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
             },
         },
         {
@@ -645,30 +687,24 @@ export default defineConfig({
             },
         },
         {
-            files: [
-                '**/*.test.ts',
-                '**/*.test.tsx',
-                '**/*.test.js',
-                '**/*.test.jsx',
-                '**/*.spec.ts',
-                '**/*.spec.tsx',
-                '**/*.spec.js',
-                '**/*.spec.jsx',
-                '**/*.spec.cy.ts',
-                '**/*.spec.cy.tsx',
-                '**/*.spec.cy.js',
-                '**/*.spec.cy.jsx',
-                '**/*.spec.ct.ts',
-                '**/*.spec.ct.tsx',
-                '**/*.spec.ct.js',
-                '**/*.spec.ct.jsx',
-            ],
+            files: TEST_FILES,
             rules: {
                 'no-unused-expressions': 'off',
                 'no-only-tests/no-only-tests': 'error',
                 'typescript/unbound-method': 'off',
             },
             jsPlugins: ['eslint-plugin-no-only-tests'],
+        },
+        {
+            files: [...TEST_FILES, `**/*.stories.${SOURCE_EXTENSIONS}`],
+            rules: {
+                complexity: 'off',
+                'max-depth': 'off',
+                'max-params': 'off',
+                'frontify-oxlint/no-else-return': 'off',
+                'no-nested-ternary': 'off',
+                'no-param-reassign': 'off',
+            },
         },
         {
             files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
