@@ -83,9 +83,27 @@ ruleTester.run('no-conditional-object-spread', rule, {
     invalid: [
         ...conditionalObjectSpreads.map((testCase) => ({ ...testCase, errors: [assignFieldsError] })),
         {
-            name: 'fixes a property present in both branches in its original position',
+            name: 'leaves an always-present field for manual correction',
             code: 'const props = { ...base, ...(ready ? { tone: "strong" } : { tone: "muted" }), ...overrides };',
-            output: 'const props = { ...base, tone: ready ? "strong" : "muted", ...overrides };',
+            output: null,
+            errors: [assignFieldsError],
+        },
+        {
+            name: 'preserves a direct override of a spread field',
+            code: 'const props = { ...(ready ? { tone: "strong" } : { tone: "muted" }), tone: "default" };',
+            output: null,
+            errors: [assignFieldsError],
+        },
+        {
+            name: 'preserves excess-property checking for a spread field',
+            code: 'const props = { ...(ready ? { tone: "strong" } : { tone: "muted" }), value: 42 } satisfies { value: number };',
+            output: null,
+            errors: [assignFieldsError],
+        },
+        {
+            name: 'preserves the public type of a const assertion',
+            code: 'export const props = { ...(ready ? { tone: "strong" } : { tone: "muted" }) } as const;',
+            output: null,
             errors: [assignFieldsError],
         },
         {
