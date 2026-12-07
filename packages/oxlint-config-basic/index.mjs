@@ -4,13 +4,19 @@ import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'oxlint';
 
-const TEST_FILES = ['**/*.test.{ts,tsx,js,jsx}', '**/*.spec.{ts,tsx,js,jsx}', '**/*.spec.{cy,ct}.{ts,tsx,js,jsx}'];
+const SOURCE_EXTENSIONS = '{js,mjs,cjs,jsx,ts,tsx,mts,cts}';
+const TEST_FILES = [
+    `**/*.test.${SOURCE_EXTENSIONS}`,
+    `**/*.spec.${SOURCE_EXTENSIONS}`,
+    `**/*.spec.{cy,ct}.${SOURCE_EXTENSIONS}`,
+];
 
 export default defineConfig({
     plugins: ['typescript', 'eslint', 'promise', 'unicorn', 'import', 'jsdoc'],
     jsPlugins: [
         '@eslint-community/eslint-plugin-eslint-comments',
         { name: 'jsdoc-js', specifier: fileURLToPath(import.meta.resolve('eslint-plugin-jsdoc')) },
+        { name: 'frontify-oxlint', specifier: fileURLToPath(new URL('./rules.mjs', import.meta.url)) },
         {
             name: '@frontify',
             specifier: fileURLToPath(import.meta.resolve('@frontify/eslint-config-basic/rules/index.mjs')),
@@ -61,6 +67,7 @@ export default defineConfig({
         '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
         '@eslint-community/eslint-comments/no-unused-enable': 'error',
         '@eslint-community/eslint-comments/require-description': 'error',
+        'frontify-oxlint/require-directive-reason': 'error',
         'typescript/await-thenable': 'error',
         'typescript/ban-ts-comment': 'error',
         'typescript/no-array-delete': 'error',
@@ -104,12 +111,12 @@ export default defineConfig({
         complexity: ['error', { max: 16 }],
         'max-depth': ['error', { max: 3 }],
         'max-params': ['error', { max: 3 }],
-        'no-else-return': 'error',
+        'frontify-oxlint/no-else-return': 'error',
         'no-nested-ternary': 'error',
         'no-param-reassign': ['error', { props: true }],
         'jsdoc/check-tag-names': 'error',
         'jsdoc/no-defaults': 'error',
-        'jsdoc/require-param': ['error', { ignoreWhenAllParamsMissing: true }],
+        'jsdoc-js/require-param': ['error', { ignoreWhenAllParamsMissing: true }],
         'jsdoc/require-param-description': 'error',
         'jsdoc/require-returns-description': 'error',
         'jsdoc-js/check-param-names': 'error',
@@ -131,27 +138,7 @@ export default defineConfig({
                 exemptedBy: ['inheritdoc', 'type'],
             },
         ],
-        'jsdoc-js/require-tags': [
-            'error',
-            {
-                tags: [
-                    {
-                        tag: 'default',
-                        context:
-                            ':function:has(> AssignmentPattern, > ObjectPattern:has(> Property[value.type="AssignmentPattern"]))',
-                    },
-                ],
-            },
-        ],
-        'jsdoc-js/match-description': [
-            'error',
-            {
-                contexts: ['any'],
-                mainDescription: false,
-                nonemptyTags: false,
-                tags: { default: { match: '\\S', message: 'Add the default value after @default.' } },
-            },
-        ],
+        'frontify-oxlint/require-default-value': 'error',
     },
     overrides: [
         {
@@ -715,12 +702,12 @@ export default defineConfig({
             jsPlugins: ['eslint-plugin-no-only-tests'],
         },
         {
-            files: [...TEST_FILES, '**/*.stories.{ts,tsx,js,jsx}'],
+            files: [...TEST_FILES, `**/*.stories.${SOURCE_EXTENSIONS}`],
             rules: {
                 complexity: 'off',
                 'max-depth': 'off',
                 'max-params': 'off',
-                'no-else-return': 'off',
+                'frontify-oxlint/no-else-return': 'off',
                 'no-nested-ternary': 'off',
                 'no-param-reassign': 'off',
             },

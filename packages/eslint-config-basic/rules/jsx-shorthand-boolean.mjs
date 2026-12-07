@@ -23,7 +23,14 @@ export function jsxShorthandBoolean() {
                             return null;
                         }
 
-                        return fixer.removeRange([node.name.range[1], value.range[1]]);
+                        const range = /** @type {[number, number]} */ ([node.name.range[1], value.range[1]]);
+                        const adjacent = node.parent.attributes.some((attribute) => attribute.range[0] === range[1]);
+
+                        if (adjacent) {
+                            return fixer.replaceTextRange(range, ' ');
+                        }
+
+                        return fixer.removeRange(range);
                     },
                 });
             }

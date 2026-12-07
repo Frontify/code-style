@@ -15,8 +15,12 @@
     },
     "main": "index.mjs",
     "files": [
-        "index.mjs"
+        "index.mjs",
+        "rules.mjs"
     ],
+    "scripts": {
+        "test": "node --test rules.test.mjs"
+    },
     "peerDependencies": {
         "oxlint": "^1.0.0"
     },
