@@ -1,5 +1,7 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
+import { fileURLToPath } from 'node:url';
+
 import basicConfig from '@frontify/oxlint-config-basic';
 import { defineConfig } from 'oxlint';
 
@@ -154,8 +156,11 @@ export default defineConfig({
     overrides: [
         {
             files: ['**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}'],
+            jsPlugins: [
+                { name: '@eslint-react/kit', specifier: fileURLToPath(new URL('./react-kit.mjs', import.meta.url)) },
+            ],
             rules: {
-                '@frontify/jsx-shorthand-boolean': 'error',
+                '@eslint-react/kit/jsx-shorthand-boolean': 'error',
             },
         },
         {
