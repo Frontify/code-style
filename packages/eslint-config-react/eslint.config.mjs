@@ -3,16 +3,13 @@
 import eslintPluginReact from '@eslint-react/eslint-plugin';
 import eslintReactKit from '@eslint-react/kit';
 import basicConfig from '@frontify/eslint-config-basic';
+import { jsxShorthandBoolean } from '@frontify/eslint-config-basic/rules/jsx-shorthand-boolean.mjs';
 import { defineConfig } from 'eslint/config';
-// @ts-expect-error No types available
 import eslintPluginJsxA11yX from 'eslint-plugin-jsx-a11y-x';
-
-import { jsxShorthandBoolean } from './rules/jsx-shorthand-boolean.mjs';
 
 export default defineConfig(
     basicConfig,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument
-    eslintPluginJsxA11yX.flatConfigs.recommended,
+    eslintPluginJsxA11yX.configs.recommended,
     eslintPluginReact.configs['recommended-type-checked'],
     eslintReactKit().use(jsxShorthandBoolean).getConfig(),
     {
@@ -66,7 +63,6 @@ export default defineConfig(
             '@eslint-react/dom-no-missing-iframe-sandbox': 'error',
             '@eslint-react/naming-convention-context-name': 'error',
             '@eslint-react/use-state': 'error',
-            '@eslint-react/kit/jsx-shorthand-boolean': 'warn',
         },
     },
     {

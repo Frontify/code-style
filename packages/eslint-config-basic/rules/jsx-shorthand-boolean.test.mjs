@@ -1,3 +1,5 @@
+/* (c) Copyright Frontify Ltd., all rights reserved. */
+
 import eslintReactKit from '@eslint-react/kit';
 import { RuleTester } from 'eslint';
 
@@ -19,6 +21,7 @@ ruleTester.run('jsx-shorthand-boolean', rule, {
     invalid: [
         {
             code: '<Foo bar={true} />',
+            output: '<Foo bar />',
             errors: [
                 {
                     message: 'Use shorthand syntax for boolean JSX props instead of `={true}`.',
@@ -27,11 +30,21 @@ ruleTester.run('jsx-shorthand-boolean', rule, {
         },
         {
             code: '<Foo bar={true} baz="hello" />',
+            output: '<Foo bar baz="hello" />',
             errors: [
                 {
                     message: 'Use shorthand syntax for boolean JSX props instead of `={true}`.',
                 },
             ],
+        },
+        {
+            code: '<Foo bar={true}baz={false}/>',
+            output: '<Foo bar baz={false}/>',
+            errors: [{ message: 'Use shorthand syntax for boolean JSX props instead of `={true}`.' }],
+        },
+        {
+            code: '<Foo bar={/* preserve this comment */ true} />',
+            errors: [{ message: 'Use shorthand syntax for boolean JSX props instead of `={true}`.' }],
         },
     ],
 });

@@ -11,12 +11,11 @@
     },
     "main": "eslint.config.mjs",
     "files": [
-        "rules",
-        "eslint.config.mjs"
+        "eslint.config.mjs",
+        "rules/jsx-shorthand-boolean.mjs"
     ],
     "scripts": {
         "lint": "eslint .",
-        "test": "node --test 'rules/**/*.test.mjs'",
         "typecheck": "tsc --noEmit"
     },
     "peerDependencies": {
