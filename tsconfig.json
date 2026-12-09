@@ -10,5 +10,5 @@
         "strict": true,
         "target": "ESNext"
     },
-    "include": ["eslint.config.mjs", "package.json", "README.md"]
+    "include": ["oxlint.config.mjs", "oxfmt.config.mjs", "package.json", "README.md"]
 }

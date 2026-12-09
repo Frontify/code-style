@@ -10,8 +10,10 @@
         "url": "https://github.com/Frontify/code-style"
     },
     "scripts": {
-        "lint": "eslint .",
-        "lint:fix": "eslint --fix .",
+        "format": "oxfmt -c oxfmt.config.mjs",
+        "format:check": "oxfmt -c oxfmt.config.mjs --check",
+        "lint": "oxlint -c oxlint.config.mjs",
+        "lint:fix": "oxlint -c oxlint.config.mjs --fix",
         "release": "pnpm publish -r --access=public",
         "test": "pnpm -r --filter './packages/*' run --if-present test",
         "typecheck": "tsc --noEmit",
@@ -20,9 +22,12 @@
     "devDependencies": {
         "@changesets/changelog-github": "^0.7.0",
         "@changesets/cli": "^2.31.0",
-        "eslint": "^10.4.1",
+        "@frontify/oxfmt-config": "workspace:^",
+        "@frontify/oxlint-config-basic": "workspace:^",
         "eslint-plugin-notice": "^1.0.0",
-        "prettier": "^3.8.3",
+        "oxfmt": "^0.52.0",
+        "oxlint": "^1.67.0",
+        "oxlint-tsgolint": "^7.0.2009",
         "taze": "^19.14.1",
         "typescript": "^6.0.3"
     },

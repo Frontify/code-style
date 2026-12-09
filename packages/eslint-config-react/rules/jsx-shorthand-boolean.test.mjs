@@ -1,3 +1,5 @@
+/* (c) Copyright Frontify Ltd., all rights reserved. */
+
 import eslintReactKit from '@eslint-react/kit';
 import { RuleTester } from 'eslint';
 

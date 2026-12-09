@@ -32,7 +32,7 @@ export function defineConfig(overrides = {}) {
     if (internalPatterns?.length) {
         sortImports.customGroups = [{ groupName: 'path-aliases', elementNamePattern: internalPatterns }];
         sortImports.groups = sortImports.groups.map((group) =>
-            group === 'value-internal' ? ['path-aliases', 'value-internal'] : group,
+            group === 'value-internal' ? ['path-aliases', 'value-internal'] : group
         );
     }
 
