@@ -5,8 +5,8 @@
 import eslintPluginReact from '@eslint-react/eslint-plugin';
 import eslintReactKit from '@eslint-react/kit';
 import basicConfig from '@frontify/eslint-config-basic';
-import eslintPluginJsxA11yX from 'eslint-plugin-jsx-a11y-x';
 import { defineConfig } from 'eslint/config';
+import eslintPluginJsxA11yX from 'eslint-plugin-jsx-a11y-x';
 
 import { jsxShorthandBoolean } from './rules/jsx-shorthand-boolean.mjs';
 
@@ -102,5 +102,5 @@ export default defineConfig(
         // Disable type check rules for JSON and YML/YAML files
         files: ['**/*.json', '**/*.yaml', '**/*.yml'],
         extends: [eslintPluginReact.configs['disable-type-checked']],
-    }
+    },
 );

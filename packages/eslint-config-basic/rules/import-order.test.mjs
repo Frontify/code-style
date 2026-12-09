@@ -175,7 +175,7 @@ ruleTester.run('import-x/order', rule, {
             name: 'missing blank line between scoped external and deep parent',
             code: ["import { Button } from '@frontify/fondue';", "import utils from '../../../utils';"].join('\n'),
             output: ["import { Button } from '@frontify/fondue';", '', "import utils from '../../../utils';"].join(
-                '\n'
+                '\n',
             ),
             options: [orderOptions],
             errors: [{ messageId: 'oneLineBetweenGroups' }],
