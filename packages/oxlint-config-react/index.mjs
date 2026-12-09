@@ -72,6 +72,7 @@ export default defineConfig({
         '@eslint-react/dom-no-unsafe-iframe-sandbox': 'warn',
         '@eslint-react/dom-no-use-form-state': 'error',
         '@eslint-react/dom-no-void-elements-with-children': 'error',
+        '@eslint-react/dom-no-unknown-property': 'warn',
         '@eslint-react/web-api-no-leaked-event-listener': 'warn',
         '@eslint-react/web-api-no-leaked-fetch': 'warn',
         '@eslint-react/web-api-no-leaked-interval': 'warn',
@@ -143,8 +144,7 @@ export default defineConfig({
             'error',
             { tags: [], roles: ['tabpanel'], allowExpressionValues: true },
         ],
-        // TODO: fix me - rule has a bug with <input role="checkbox"> (https://github.com/oxc-project/oxc/issues/22743)
-        'jsx-a11y/no-redundant-roles': 'off',
+        'jsx-a11y/no-redundant-roles': 'warn',
         'jsx-a11y/no-static-element-interactions': [
             'error',
             {
@@ -157,6 +157,7 @@ export default defineConfig({
         'jsx-a11y/scope': 'error',
         'jsx-a11y/tabindex-no-positive': 'error',
         'jsx-a11y/prefer-tag-over-role': 'warn',
+        'jsx-a11y/no-aria-hidden-on-focusable': 'warn',
     },
     overrides: [
         // TODO: fix me when the kit plugin can be loaded in oxlint
