@@ -6,10 +6,7 @@ import { defineConfig } from 'oxlint';
 export default defineConfig({
     extends: [basicConfig],
     plugins: ['typescript', 'eslint', 'promise', 'unicorn', 'import', 'jsx-a11y'],
-    jsPlugins: [
-        '@eslint-community/eslint-plugin-eslint-comments',
-        '@eslint-react/eslint-plugin',
-    ],
+    jsPlugins: ['@eslint-community/eslint-plugin-eslint-comments', '@eslint-react/eslint-plugin'],
     settings: {
         'react-x': {
             version: 'detect',
@@ -114,7 +111,16 @@ export default defineConfig({
         'jsx-a11y/no-noninteractive-element-interactions': [
             'error',
             {
-                handlers: ['onClick', 'onError', 'onLoad', 'onMouseDown', 'onMouseUp', 'onKeyPress', 'onKeyDown', 'onKeyUp'],
+                handlers: [
+                    'onClick',
+                    'onError',
+                    'onLoad',
+                    'onMouseDown',
+                    'onMouseUp',
+                    'onKeyPress',
+                    'onKeyDown',
+                    'onKeyUp',
+                ],
                 alert: ['onKeyUp', 'onKeyDown', 'onKeyPress'],
                 body: ['onError', 'onLoad'],
                 dialog: ['onKeyUp', 'onKeyDown', 'onKeyPress'],

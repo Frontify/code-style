@@ -22,16 +22,17 @@ const baseConfig = {
     ignorePatterns: ['coverage', 'dist', 'build', '**/*.md'],
 };
 
+/**
+ * @param {{ ignorePatterns?: string[], internalPatterns?: string[], [key: string]: unknown }} [overrides]
+ */
 export function defineConfig(overrides = {}) {
     const { ignorePatterns: extraIgnorePatterns, internalPatterns, ...rest } = overrides;
 
     const sortImports = { ...baseConfig.sortImports };
     if (internalPatterns?.length) {
-        sortImports.customGroups = [
-            { groupName: 'path-aliases', elementNamePattern: internalPatterns },
-        ];
+        sortImports.customGroups = [{ groupName: 'path-aliases', elementNamePattern: internalPatterns }];
         sortImports.groups = sortImports.groups.map((group) =>
-            group === 'value-internal' ? ['path-aliases', 'value-internal'] : group,
+            group === 'value-internal' ? ['path-aliases', 'value-internal'] : group
         );
     }
 
@@ -39,9 +40,6 @@ export function defineConfig(overrides = {}) {
         ...baseConfig,
         ...rest,
         sortImports,
-        ignorePatterns: [
-            ...baseConfig.ignorePatterns,
-            ...(extraIgnorePatterns ?? []),
-        ],
+        ignorePatterns: [...baseConfig.ignorePatterns, ...(extraIgnorePatterns ?? [])],
     };
 }

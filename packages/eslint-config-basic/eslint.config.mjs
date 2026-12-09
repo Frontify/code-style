@@ -138,7 +138,7 @@ export default defineConfig(
     {
         files: ['**/*.md'],
         plugins: { markdown: eslintPluginMarkdown },
-        extends: ['markdown/recommended'],
+        extends: ['markdown/recommended', tseslint.configs.disableTypeChecked],
     },
     {
         // General configuration for JS/TS source (not JSON, YAML, Markdown, etc.)
@@ -485,7 +485,7 @@ export default defineConfig(
             '.next',
             '*.min.*',
             '*.d.ts',
-            'CHANGELOG.md',
+            '**/CHANGELOG.md',
             'dist',
             'LICENSE*',
             'output',
@@ -504,6 +504,14 @@ export default defineConfig(
         files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
         rules: {
             curly: ['error', 'all'], // Override Prettier feelings about curly braces.
+        },
+    },
+    {
+        // eslint-plugin-prettier parses Markdown with `babel` when the ESLint parser is not `eslint-mdx`,
+        // which fails with `@eslint/markdown`. Run Prettier directly on Markdown instead.
+        files: ['**/*.md'],
+        rules: {
+            'prettier/prettier': 'off',
         },
     },
 );
