@@ -5,7 +5,7 @@
 // @ts-expect-error Untyped
 import noticePlugin from 'eslint-plugin-notice';
 
-import frontifyConfig from './packages/basic/eslint.config.mjs';
+import frontifyConfig from './packages/eslint-config-basic/eslint.config.mjs';
 
 export default [
     ...frontifyConfig,
