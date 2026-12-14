@@ -5,7 +5,7 @@
     "author": "Frontify Developers <developers@frontify.com>",
     "license": "MIT",
     "repository": {
-        "directory": "packages/react",
+        "directory": "packages/eslint-config-react",
         "type": "git",
         "url": "https://github.com/Frontify/code-style"
     },
@@ -15,7 +15,6 @@
         "eslint.config.mjs"
     ],
     "scripts": {
-        "lint": "eslint .",
         "test": "node --test 'rules/**/*.test.mjs'",
         "typecheck": "tsc --noEmit"
     },

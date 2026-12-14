@@ -519,10 +519,7 @@ export default defineConfig({
         {
             files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
             rules: {
-                'no-unused-vars': [
-                    'error',
-                    { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
-                ],
+                'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
                 'no-dupe-class-members': 'error',
                 'typescript/no-explicit-any': 'warn',
                 'typescript/no-implied-eval': 'error',
@@ -541,10 +538,7 @@ export default defineConfig({
                     'error',
                     { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
                 ],
-                'typescript/no-misused-promises': [
-                    'error',
-                    { checksVoidReturn: { attributes: false } },
-                ],
+                'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
             },
         },
         {

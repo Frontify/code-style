@@ -11,7 +11,7 @@ const importOrderEntry = config.find((c) => c?.rules?.['import-x/order'] !== und
 if (!importOrderEntry) {
     throw new Error("Could not find 'import-x/order' rule in eslint.config.mjs");
 }
-const [, orderOptions] = /** @type {[string, import('eslint-plugin-import-x').RuleOptions['order'][1]]} */ (
+const [, orderOptions] = /** @type {[string, NonNullable<(typeof rule)['defaultOptions']>[0]]} */ (
     importOrderEntry.rules['import-x/order']
 );
 
