@@ -1,5 +1,11 @@
 # @frontify/eslint-config-basic
 
+## 1.0.17
+
+### Patch Changes
+
+- [#171](https://github.com/Frontify/code-style/pull/171) [`748a18e`](https://github.com/Frontify/code-style/commit/748a18e5322fbb449bc39edb055d155ebb3c3e75) Thanks [@noahwaldner](https://github.com/noahwaldner)! - fix: stop Markdown files from crashing ESLint: disable type-checked rules and `prettier/prettier` for `**/*.md`, and ignore `CHANGELOG.md` files at any depth
+
 ## 1.0.16
 
 ### Patch Changes
