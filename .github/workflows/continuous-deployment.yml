@@ -11,6 +11,7 @@ jobs:
     continuous-deployment:
         runs-on: ffy-ubuntu-24.04-arm # Provenance bundle signature check doesn't support self hosted runners.
         timeout-minutes: 10
+        environment: production
 
         permissions:
             id-token: write
@@ -22,7 +23,7 @@ jobs:
               id: app-token
               uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
               with:
-                  client-id: ${{ secrets.RELEASE_BOT_CLIENT_ID }}
+                  client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
                   private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
                   permission-contents: write
                   permission-pull-requests: write
