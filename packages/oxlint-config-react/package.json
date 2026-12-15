@@ -1,7 +1,7 @@
 {
     "name": "@frontify/oxlint-config-react",
     "type": "module",
-    "version": "0.0.2",
+    "version": "0.1.0",
     "description": "Shared oxlint React configuration",
     "author": "Frontify Developers <developers@frontify.com>",
     "license": "MIT",
