@@ -20,7 +20,7 @@
         "update": "taze -r -I major"
     },
     "devDependencies": {
-        "@changesets/changelog-github": "^0.7.0",
+        "@changesets/changelog-github": "^2.0.1",
         "@changesets/cli": "^2.31.0",
         "@frontify/oxfmt-config": "workspace:^",
         "@frontify/oxlint-config-basic": "workspace:^",
