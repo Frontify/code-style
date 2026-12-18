@@ -21,7 +21,7 @@
     },
     "devDependencies": {
         "@changesets/changelog-github": "^0.7.0",
-        "@changesets/cli": "^2.31.0",
+        "@changesets/cli": "^3.2.0",
         "@frontify/oxfmt-config": "workspace:^",
         "@frontify/oxlint-config-basic": "workspace:^",
         "eslint-plugin-notice": "^1.0.0",
